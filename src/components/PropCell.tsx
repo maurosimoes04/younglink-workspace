@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { patchPage, usePages, useUsers } from "@/lib/client";
+import { mutate } from "swr";
+import { PROJECT_TAGS_KEY, patchPage, usePages, useUsers } from "@/lib/client";
 import type { DateValue, Option, PageRow, Prop, User } from "@/lib/schema";
 import { Avatar, formatDate, Icon, isOverdue, MenuItem, People, Popover, Tag } from "./ui";
 
@@ -166,6 +167,20 @@ function Editor({
               {prop.type === "status" ? <StatusTag option={o} /> : <Tag option={o} />}
             </MenuItem>
           ))}
+          {(prop.key === "projeto" || prop.key === "etiqueta") && q.trim() && !prop.options.some((o) => o.name.toLowerCase() === q.trim().toLowerCase()) && (
+            <MenuItem
+              onClick={async () => {
+                close();
+                await save(q.trim().slice(0, 80));
+                mutate(PROJECT_TAGS_KEY);
+              }}
+            >
+              <Icon name="plus" className="h-3.5 w-3.5 text-muted" />
+              <span>
+                Criar <strong>{q.trim()}</strong>
+              </span>
+            </MenuItem>
+          )}
           {value != null && (
             <MenuItem onClick={() => (save(null), close())}>
               <span className="text-muted">Limpar</span>

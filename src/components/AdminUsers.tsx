@@ -565,7 +565,7 @@ function PanelLinks() {
     <section className="mt-10">
       <h2 className="text-xl font-black tracking-tight">Ecrãs do painel</h2>
       <p className="mt-1 text-sm text-muted">
-        Cada tablet abre o painel da sede com um link próprio, só de leitura, sem conta. Mostra as tarefas e projetos marcados com «No painel».
+        Cada tablet abre o painel com um link próprio, só de leitura, sem conta. Mostra automaticamente as tarefas urgentes e quentes, mais tudo o que estiver marcado com «No painel».
       </p>
 
       <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-card">

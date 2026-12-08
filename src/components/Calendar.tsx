@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createPage, patchPage } from "@/lib/client";
+import { createPage, patchPage, useDef } from "@/lib/client";
 import { dateOf, isoDay, MONTHS_LONG, MS_DAY, moveDate, type Span, spanOf, todayNum } from "@/lib/dates";
 import { DBS, type DateValue, type DbId, type Option, type PageRow, type View } from "@/lib/schema";
 import { hasPageIcon, PageIcon } from "./icons";
@@ -16,7 +16,7 @@ const MAX_VISIBLE = 3;
 type Entry = { row: PageRow; span: Span };
 
 export function Calendar({ db, view, rows, fixed }: { db: DbId; view: View; rows: PageRow[]; fixed?: Record<string, unknown> }) {
-  const def = DBS[db];
+  const def = useDef(db);
   const dateKey = view.dateProp ?? "prazo";
   const router = useRouter();
   const [today] = useState(todayNum);

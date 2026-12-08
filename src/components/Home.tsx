@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { patchPage, usePages, useUsers } from "@/lib/client";
-import { DBS, PROJECT_TAGS, type DateValue, type PageRow } from "@/lib/schema";
+import { patchPage, usePages, useProjectTags, useUsers } from "@/lib/client";
+import { DBS, type DateValue, type PageRow } from "@/lib/schema";
 import { StatusTag } from "./PropCell";
 import { useMe } from "./Shell";
 import { formatDate, Icon, isOverdue, parseDate, Tag } from "./ui";
@@ -141,7 +141,7 @@ const Muted = ({ children }: { children: React.ReactNode }) => <p className="px-
 function TaskRow({ t, compact }: { t: PageRow; compact?: boolean }) {
   const prazo = t.props.prazo as DateValue | undefined;
   const late = isOverdue(prazo);
-  const proj = PROJECT_TAGS.find((o) => o.name === t.props.projeto);
+  const proj = useProjectTags().find((o) => o.name === t.props.projeto);
   return (
     <div className="group flex items-start gap-3 rounded-xl px-3 py-2 hover:bg-hover">
       <button

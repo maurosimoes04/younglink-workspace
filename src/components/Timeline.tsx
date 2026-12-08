@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { patchPage } from "@/lib/client";
+import { patchPage, useDef } from "@/lib/client";
 import { DBS, type DateValue, type DbId, type Option, type PageRow, type View } from "@/lib/schema";
 import { dateOf, dayNum, isoDay, MONTHS, MS_DAY, shiftDate, type Span, spanOf, todayNum } from "@/lib/dates";
 import { hasPageIcon, PageIcon } from "./icons";
@@ -23,7 +23,7 @@ type Item = { kind: "group"; id: string; label: React.ReactNode; count: number }
 type Drag = { id: string; mode: "move" | "start" | "end"; x0: number; delta: number; moved: boolean };
 
 export function Timeline({ db, view, rows }: { db: DbId; view: View; rows: PageRow[] }) {
-  const def = DBS[db];
+  const def = useDef(db);
   const dateKey = view.dateProp ?? "prazo";
   const router = useRouter();
   const scroller = useRef<HTMLDivElement>(null);

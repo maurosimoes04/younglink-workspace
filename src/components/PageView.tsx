@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { deletePage, patchPage, usePage, usePages, type PageWithRefs } from "@/lib/client";
+import { deletePage, patchPage, type PageWithRefs, useDefMaybe, usePage, usePages } from "@/lib/client";
 import { DBS, isDbId, type Prop } from "@/lib/schema";
 import { Attachments } from "./Attachments";
 import { Comments } from "./Comments";
@@ -49,7 +49,7 @@ const PROP_ICON: Record<Prop["type"], "status" | "select" | "person" | "date" | 
 function PageBody({ page }: { page: PageWithRefs }) {
   const router = useRouter();
   const db = page.db;
-  const def = isDbId(db) ? DBS[db] : null;
+  const def = useDefMaybe(db);
   const [title, setTitle] = useState(page.title);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const { data: parents = [] } = usePages(db === "page" ? "page" : null);

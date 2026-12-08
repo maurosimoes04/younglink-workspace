@@ -4,8 +4,8 @@ import { MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { createPage, deletePage, notify, patchPage, uploadFile, useCurrentUser, usePages, useUsers } from "@/lib/client";
-import { DBS, type DateValue, type DbId, type Option, type PageRow, type Prop, type User, type View } from "@/lib/schema";
+import { createPage, deletePage, notify, patchPage, uploadFile, useCurrentUser, useDef, usePages, useUsers } from "@/lib/client";
+import { DBS, type DbDef, type DateValue, type DbId, type Option, type PageRow, type Prop, type User, type View } from "@/lib/schema";
 import { PropCell, PropValue, StatusTag } from "./PropCell";
 import { Timeline } from "./Timeline";
 import { Calendar } from "./Calendar";
@@ -27,7 +27,7 @@ export function DatabaseView({
   embedded?: boolean;
   title?: string;
 }) {
-  const def = DBS[db];
+  const def = useDef(db);
   const { data: rows, isLoading } = usePages(db);
   const { data: users = [] } = useUsers();
   const driveEnabled = useCurrentUser().data?.driveEnabled;
@@ -278,17 +278,17 @@ function groupRows(rows: PageRow[], prop: Prop | undefined, users: User[], keepE
   return groups;
 }
 
-function tableProps(db: DbId, hide: string[]) {
-  return DBS[db].props.filter((p) => !hide.includes(p.key) && !(p.type === "relation") && p.key !== "etiqueta");
+function tableProps(def: DbDef, hide: string[]) {
+  return def.props.filter((p) => !hide.includes(p.key) && !(p.type === "relation") && p.key !== "etiqueta");
 }
 
 const colWidth = (p: Prop) => (p.type === "text" ? 280 : p.type === "date" ? 170 : p.type === "url" ? 200 : p.type === "checkbox" ? 100 : 150);
 
 function GroupedTable({ db, view, rows, users, fixed, hideProps }: { db: DbId; view: View; rows: PageRow[]; users: User[]; fixed?: Record<string, unknown>; hideProps: string[] }) {
-  const def = DBS[db];
+  const def = useDef(db);
   const groupProp = view.groupBy ? def.props.find((p) => p.key === view.groupBy) : undefined;
   const groups = groupRows(rows, groupProp, users, false);
-  const cols = tableProps(db, [...hideProps, ...(view.groupBy ? [view.groupBy] : [])]);
+  const cols = tableProps(def, [...hideProps, ...(view.groupBy ? [view.groupBy] : [])]);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   if (rows.length === 0) return <Empty db={db} />;
@@ -321,7 +321,7 @@ function GroupedTable({ db, view, rows, users, fixed, hideProps }: { db: DbId; v
 }
 
 function Table({ db, cols, rows, defaults }: { db: DbId; cols: Prop[]; rows: PageRow[]; defaults: Record<string, unknown> }) {
-  const def = DBS[db];
+  const def = useDef(db);
   return (
     <table className="w-full border-collapse text-sm">
       <thead>
@@ -362,7 +362,7 @@ function Table({ db, cols, rows, defaults }: { db: DbId; cols: Prop[]; rows: Pag
 }
 
 function MobileList({ db, cols, rows, users, defaults }: { db: DbId; cols: Prop[]; rows: PageRow[]; users: User[]; defaults: Record<string, unknown> }) {
-  const def = DBS[db];
+  const def = useDef(db);
   const chips = cols.filter((c) => c.type !== "text" && c.type !== "url");
   return (
     <div className="flex flex-col gap-2 pt-2 sm:hidden">
@@ -432,7 +432,7 @@ function Empty({ db }: { db: DbId }) {
 }
 
 function Board({ db, view, rows, users, fixed }: { db: DbId; view: View; rows: PageRow[]; users: User[]; fixed?: Record<string, unknown> }) {
-  const def = DBS[db];
+  const def = useDef(db);
   const groupProp = def.props.find((p) => p.key === view.groupBy)!;
   const groups = groupRows(rows, groupProp, users, true);
   const [over, setOver] = useState<string | null>(null);

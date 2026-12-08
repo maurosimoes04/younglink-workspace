@@ -1,7 +1,10 @@
 import "server-only";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { listPages, sql } from "./db";
-import { DBS, PROJECT_TAGS, type DateValue } from "./schema";
+import { DBS, type DateValue } from "./schema";
+import { projectTags } from "./tags";
+
+const AUTO_PRIORITIES = new Set(["Urgente", "Quente"]);
 
 sql.exec(`
   CREATE TABLE IF NOT EXISTS panel_links (
@@ -65,6 +68,7 @@ export type PanelItem = {
 const stripMd = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
 
 export function panelItems(): PanelItem[] {
+  const tags = projectTags();
   const names = new Map((sql.prepare("SELECT id, name FROM users").all() as { id: string; name: string }[]).map((u) => [u.id, u.name]));
   const out: PanelItem[] = [];
   for (const [db, dateKey, kind] of [
@@ -73,11 +77,12 @@ export function panelItems(): PanelItem[] {
   ] as const) {
     const def = DBS[db];
     for (const p of listPages(db)) {
-      if (p.props.painel !== true) continue;
+      const auto = db === "tarefas" && AUTO_PRIORITIES.has(p.props.prioridade as string);
+      if (p.props.painel !== true && !auto) continue;
       const d = p.props[dateKey] as DateValue | undefined;
       if (!d?.start) continue;
       const tagName = (p.props.projeto ?? p.props.etiqueta) as string | undefined;
-      const tag = PROJECT_TAGS.find((t) => t.name === tagName);
+      const tag = tags.find((t) => t.name === tagName);
       const note = (p.props.notas ?? p.props.resumo) as string | undefined;
       out.push({
         id: p.id,
@@ -86,7 +91,7 @@ export function panelItems(): PanelItem[] {
         start: d.start.slice(0, 10),
         end: d.end ? d.end.slice(0, 10) : null,
         done: p.props.estado === def.doneStatus,
-        urgent: p.props.prioridade === "Urgente" || p.props.prioridade === "Alta",
+        urgent: p.props.prioridade === "Urgente" || p.props.prioridade === "Quente" || p.props.prioridade === "Alta",
         status: (p.props.estado as string | undefined) ?? null,
         tag: tag ? { name: tag.name, color: tag.color } : null,
         people: ((p.props.responsavel as string[] | undefined) ?? []).map((id) => (names.get(id) ?? "").split(" ")[0]).filter(Boolean),

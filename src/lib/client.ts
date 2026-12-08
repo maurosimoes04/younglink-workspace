@@ -1,7 +1,7 @@
 "use client";
 
 import useSWR, { mutate } from "swr";
-import type { PageFull, PageRow, User } from "./schema";
+import { DBS, PROJECT_TAGS, type DbDef, type DbId, type Option, type PageFull, type PageRow, type User } from "./schema";
 
 function toLogin() {
   if (window.location.pathname === "/login") return;
@@ -219,3 +219,17 @@ export async function toggleReaction(pageId: string, id: string, kind: ReactionK
   await send(`/api/comments/${id}/reactions`, "POST", { kind });
   mutate(commentsKey(pageId));
 }
+
+export const PROJECT_TAGS_KEY = "/api/project-tags";
+export const useProjectTags = () => useSWR<Option[]>(PROJECT_TAGS_KEY, fetcher, { revalidateOnFocus: false }).data ?? PROJECT_TAGS;
+
+const TAG_KEYS = new Set(["projeto", "etiqueta"]);
+
+export function useDefMaybe(db: string): DbDef | null {
+  const tags = useProjectTags();
+  if (!(db in DBS)) return null;
+  const def = DBS[db as DbId];
+  return { ...def, props: def.props.map((p) => (TAG_KEYS.has(p.key) && "options" in p ? { ...p, options: tags } : p)) };
+}
+
+export const useDef = (db: DbId) => useDefMaybe(db)!;
